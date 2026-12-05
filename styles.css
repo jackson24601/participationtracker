@@ -230,6 +230,22 @@ input[type="text"]:focus {
     transform: translateY(-5px) scale(1.05);
 }
 
+.student-card.zero-points {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    border: 3px solid #ef4444;
+    box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
+}
+
+.student-card.zero-points:hover {
+    background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+}
+
+.student-card.zero-points .points-display {
+    color: #dc2626;
+}
+
 @keyframes pulse {
     0%, 100% {
         transform: scale(1);
