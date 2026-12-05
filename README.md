@@ -13,6 +13,7 @@ A simple, beautiful web-based application for tracking student participation in 
 
 - ✅ **Easy Student Management** - Quickly add or remove students
 - ✅ **Save Class Lists** - Save and reuse class rosters for different periods/groups
+- ✅ **Random Student Selection** - Randomly highlight a student to call on
 - ✅ **One-Click Point Tracking** - Simply click a student's card to add a point
 - ✅ **Visual Feedback** - Smooth animations provide instant feedback
 - ✅ **Real-Time Summary** - See participation rankings at a glance
@@ -80,6 +81,15 @@ Then open http://localhost:8000 in your browser.
 2. Points update instantly with visual feedback
 3. The summary section shows current standings
 4. Continue clicking throughout your class session
+
+### Random Student Selection
+
+1. Click the "🎲 Random Select" button to randomly highlight a student in green
+2. The selected student's card will be highlighted with a bright green background
+3. The view will automatically scroll to show the selected student
+4. Click the green-highlighted card to clear the selection (no point is awarded)
+5. Click any other (non-green) card to award points normally
+6. Use this feature to randomly call on students for questions or activities
 
 ### Managing Points
 
@@ -156,6 +166,8 @@ This project is open source and available for educational use.
 
 - **Multiple Class Periods**: Save separate rosters for Period 1, Period 2, etc.
 - **Different Subjects**: Maintain lists for Math, English, Science classes
+- **Random Calling**: Use random select to fairly choose students for questions or presentations
+- **Cold Calling**: Randomly select students to keep everyone engaged and attentive
 - **Group Activities**: Create lists for different project groups or teams
 - **Substitute Teachers**: Quickly load the class roster and start tracking
 - **Special Events**: Save rosters for clubs, study groups, or after-school activities
