@@ -3,6 +3,9 @@ class ParticipationTracker {
         this.students = [];
         this.savedClassListsData = {};
         this.currentScreen = 'input';
+        this.tenMinuteTimer = null;
+        this.timerStartTime = null;
+        this.timerElapsed = false;
         this.initializeElements();
         this.attachEventListeners();
         this.loadFromLocalStorage();
@@ -98,12 +101,14 @@ class ParticipationTracker {
         this.trackingScreen.classList.add('active');
         this.renderParticipationGrid();
         this.updateSummary();
+        this.startTenMinuteTimer();
     }
 
     showInputScreen() {
         this.currentScreen = 'input';
         this.trackingScreen.classList.remove('active');
         this.inputScreen.classList.add('active');
+        this.stopTenMinuteTimer();
     }
 
     renderParticipationGrid() {
@@ -123,9 +128,15 @@ class ParticipationTracker {
             const pointsElement = document.getElementById(`points-${id}`);
             if (pointsElement) {
                 pointsElement.textContent = student.points;
-                pointsElement.parentElement.classList.add('clicked');
+                const card = pointsElement.parentElement;
+                card.classList.add('clicked');
+                
+                if (student.points > 0) {
+                    card.classList.remove('zero-points');
+                }
+                
                 setTimeout(() => {
-                    pointsElement.parentElement.classList.remove('clicked');
+                    card.classList.remove('clicked');
                 }, 300);
             }
             this.updateSummary();
@@ -154,6 +165,8 @@ class ParticipationTracker {
             this.renderParticipationGrid();
             this.updateSummary();
             this.saveToLocalStorage();
+            this.stopTenMinuteTimer();
+            this.startTenMinuteTimer();
         }
     }
 
@@ -344,6 +357,40 @@ class ParticipationTracker {
                 selectedCard.classList.remove('selected');
             }, 3000);
         }
+    }
+
+    startTenMinuteTimer() {
+        this.stopTenMinuteTimer();
+        this.timerStartTime = Date.now();
+        this.timerElapsed = false;
+        
+        this.tenMinuteTimer = setTimeout(() => {
+            this.timerElapsed = true;
+            this.highlightZeroPointStudents();
+        }, 10 * 60 * 1000);
+    }
+
+    stopTenMinuteTimer() {
+        if (this.tenMinuteTimer) {
+            clearTimeout(this.tenMinuteTimer);
+            this.tenMinuteTimer = null;
+        }
+        this.timerStartTime = null;
+        this.timerElapsed = false;
+        
+        const studentCards = document.querySelectorAll('.student-card');
+        studentCards.forEach(card => card.classList.remove('zero-points'));
+    }
+
+    highlightZeroPointStudents() {
+        this.students.forEach(student => {
+            if (student.points === 0) {
+                const card = document.querySelector(`[data-card-id="${student.id}"]`);
+                if (card) {
+                    card.classList.add('zero-points');
+                }
+            }
+        });
     }
 
     escapeHtml(text) {
