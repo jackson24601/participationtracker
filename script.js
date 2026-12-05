@@ -3,6 +3,7 @@ class ParticipationTracker {
         this.students = [];
         this.savedClassListsData = {};
         this.currentScreen = 'input';
+        this.randomlySelectedId = null;
         this.initializeElements();
         this.attachEventListeners();
         this.loadFromLocalStorage();
@@ -17,6 +18,7 @@ class ParticipationTracker {
         this.startTrackingBtn = document.getElementById('startTrackingBtn');
         this.participationGrid = document.getElementById('participationGrid');
         this.backBtn = document.getElementById('backBtn');
+        this.randomSelectBtn = document.getElementById('randomSelectBtn');
         this.resetPointsBtn = document.getElementById('resetPointsBtn');
         this.emailSummaryBtn = document.getElementById('emailSummaryBtn');
         this.summaryDisplay = document.getElementById('summaryDisplay');
@@ -32,6 +34,7 @@ class ParticipationTracker {
         });
         this.startTrackingBtn.addEventListener('click', () => this.showTrackingScreen());
         this.backBtn.addEventListener('click', () => this.showInputScreen());
+        this.randomSelectBtn.addEventListener('click', () => this.randomSelect());
         this.resetPointsBtn.addEventListener('click', () => this.resetPoints());
         this.emailSummaryBtn.addEventListener('click', () => this.emailSummary());
         this.saveClassListBtn.addEventListener('click', () => this.saveClassList());
@@ -96,21 +99,39 @@ class ParticipationTracker {
 
     showInputScreen() {
         this.currentScreen = 'input';
+        this.randomlySelectedId = null; // Clear random selection when going back
         this.trackingScreen.classList.remove('active');
         this.inputScreen.classList.add('active');
     }
 
     renderParticipationGrid() {
-        this.participationGrid.innerHTML = this.students.map(student => `
-            <div class="student-card" onclick="tracker.addPoint(${student.id})">
-                <h3>${this.escapeHtml(student.name)}</h3>
-                <div class="points-display" id="points-${student.id}">${student.points}</div>
-                <div class="points-label">Points</div>
-            </div>
-        `).join('');
+        this.participationGrid.innerHTML = this.students.map(student => {
+            const isSelected = this.randomlySelectedId === student.id;
+            return `
+                <div class="student-card ${isSelected ? 'randomly-selected' : ''}" 
+                     id="card-${student.id}" 
+                     onclick="tracker.addPoint(${student.id})">
+                    <h3>${this.escapeHtml(student.name)}</h3>
+                    <div class="points-display" id="points-${student.id}">${student.points}</div>
+                    <div class="points-label">Points</div>
+                </div>
+            `;
+        }).join('');
     }
 
     addPoint(id) {
+        const cardElement = document.getElementById(`card-${id}`);
+        
+        // If this card is randomly selected, just deselect it without adding points
+        if (this.randomlySelectedId === id) {
+            this.randomlySelectedId = null;
+            if (cardElement) {
+                cardElement.classList.remove('randomly-selected');
+            }
+            return;
+        }
+        
+        // Otherwise, add a point normally
         const student = this.students.find(s => s.id === id);
         if (student) {
             student.points++;
@@ -124,6 +145,35 @@ class ParticipationTracker {
             }
             this.updateSummary();
             this.saveToLocalStorage();
+        }
+    }
+
+    randomSelect() {
+        if (this.students.length === 0) {
+            alert('No students to select from!');
+            return;
+        }
+
+        // Clear previous selection
+        if (this.randomlySelectedId !== null) {
+            const previousCard = document.getElementById(`card-${this.randomlySelectedId}`);
+            if (previousCard) {
+                previousCard.classList.remove('randomly-selected');
+            }
+        }
+
+        // Select a random student
+        const randomIndex = Math.floor(Math.random() * this.students.length);
+        const selectedStudent = this.students[randomIndex];
+        this.randomlySelectedId = selectedStudent.id;
+
+        // Highlight the selected card
+        const selectedCard = document.getElementById(`card-${selectedStudent.id}`);
+        if (selectedCard) {
+            selectedCard.classList.add('randomly-selected');
+            
+            // Smooth scroll to the selected card
+            selectedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }
 
@@ -145,6 +195,7 @@ class ParticipationTracker {
     resetPoints() {
         if (confirm('Are you sure you want to reset all points to zero?')) {
             this.students.forEach(student => student.points = 0);
+            this.randomlySelectedId = null; // Clear random selection when resetting
             this.renderParticipationGrid();
             this.updateSummary();
             this.saveToLocalStorage();

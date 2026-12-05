@@ -125,6 +125,11 @@ input[type="text"]:focus {
     color: white;
 }
 
+.btn-info {
+    background: #06b6d4;
+    color: white;
+}
+
 .btn-danger {
     background: #ef4444;
     color: white;
@@ -200,6 +205,22 @@ input[type="text"]:focus {
 
 .student-card.clicked {
     animation: pulse 0.3s ease;
+}
+
+.student-card.randomly-selected {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+}
+
+.student-card.randomly-selected h3,
+.student-card.randomly-selected .points-display,
+.student-card.randomly-selected .points-label {
+    color: white;
+}
+
+.student-card.randomly-selected:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
 }
 
 @keyframes pulse {
