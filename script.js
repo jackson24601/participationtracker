@@ -23,6 +23,8 @@ class ParticipationTracker {
         this.classListNameInput = document.getElementById('classListNameInput');
         this.saveClassListBtn = document.getElementById('saveClassListBtn');
         this.savedClassListsElement = document.getElementById('savedClassLists');
+        this.randomSelectBtn = document.getElementById('randomSelectBtn');
+        this.randomSelectTrackingBtn = document.getElementById('randomSelectTrackingBtn');
     }
 
     attachEventListeners() {
@@ -39,6 +41,8 @@ class ParticipationTracker {
             if (e.key === 'Enter') this.saveClassList();
         });
         this.classListNameInput.addEventListener('input', () => this.updateSaveClassListButton());
+        this.randomSelectBtn.addEventListener('click', () => this.randomSelectInput());
+        this.randomSelectTrackingBtn.addEventListener('click', () => this.randomSelectTracking());
     }
 
     addStudent() {
@@ -74,14 +78,16 @@ class ParticipationTracker {
         if (this.students.length === 0) {
             this.studentList.innerHTML = '<div class="empty-state">No students added yet</div>';
             this.startTrackingBtn.disabled = true;
+            this.randomSelectBtn.disabled = true;
         } else {
             this.studentList.innerHTML = this.students.map(student => `
-                <div class="student-item">
+                <div class="student-item" data-student-id="${student.id}">
                     <span class="student-name">${this.escapeHtml(student.name)}</span>
                     <button class="btn btn-danger" onclick="tracker.removeStudent(${student.id})">Remove</button>
                 </div>
             `).join('');
             this.startTrackingBtn.disabled = false;
+            this.randomSelectBtn.disabled = false;
         }
         this.updateSaveClassListButton();
     }
@@ -102,7 +108,7 @@ class ParticipationTracker {
 
     renderParticipationGrid() {
         this.participationGrid.innerHTML = this.students.map(student => `
-            <div class="student-card" onclick="tracker.addPoint(${student.id})">
+            <div class="student-card" data-card-id="${student.id}" onclick="tracker.addPoint(${student.id})">
                 <h3>${this.escapeHtml(student.name)}</h3>
                 <div class="points-display" id="points-${student.id}">${student.points}</div>
                 <div class="points-label">Points</div>
@@ -297,6 +303,46 @@ class ParticipationTracker {
             } catch (e) {
                 console.error('Failed to load saved class lists:', e);
             }
+        }
+    }
+
+    randomSelectInput() {
+        if (this.students.length === 0) return;
+
+        const randomIndex = Math.floor(Math.random() * this.students.length);
+        const selectedStudent = this.students[randomIndex];
+
+        const studentItems = document.querySelectorAll('.student-item');
+        studentItems.forEach(item => item.classList.remove('selected'));
+
+        const selectedItem = document.querySelector(`[data-student-id="${selectedStudent.id}"]`);
+        if (selectedItem) {
+            selectedItem.classList.add('selected');
+            selectedItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            setTimeout(() => {
+                selectedItem.classList.remove('selected');
+            }, 3000);
+        }
+    }
+
+    randomSelectTracking() {
+        if (this.students.length === 0) return;
+
+        const randomIndex = Math.floor(Math.random() * this.students.length);
+        const selectedStudent = this.students[randomIndex];
+
+        const studentCards = document.querySelectorAll('.student-card');
+        studentCards.forEach(card => card.classList.remove('selected'));
+
+        const selectedCard = document.querySelector(`[data-card-id="${selectedStudent.id}"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('selected');
+            selectedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            setTimeout(() => {
+                selectedCard.classList.remove('selected');
+            }, 3000);
         }
     }
 
